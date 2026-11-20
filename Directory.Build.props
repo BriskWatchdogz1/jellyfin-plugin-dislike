@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <!-- Jellyfin server version this build targets. Override: -p:JellyfinVersion=12.5.0 (build.sh does this). -->
+    <JellyfinVersion Condition="'$(JellyfinVersion)' == ''">12.4.0</JellyfinVersion>
+    <PluginVersion Condition="'$(PluginVersion)' == ''">1.0.0.0</PluginVersion>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- No commit id in the assembly's informational version: the public build must not point at private history. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
+  </PropertyGroup>
+</Project>

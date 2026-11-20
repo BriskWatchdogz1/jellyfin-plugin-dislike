@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Dislike</title>
+</head>
+<body>
+<div id="DislikeConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <form id="DislikeConfigForm">
+                <h2 class="sectionTitle">Dislike</h2>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="InjectClientScript" />
+                    <span>Load the client script in the web client</span>
+                </label>
+                <div class="fieldDescription checkboxFieldDescription">Without the script only the server filters work. Reload the browser tab after changing this.</div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="FilterRandomQueries" />
+                    <span>Leave disliked songs out of shuffle (queries sorted by Random)</span>
+                </label>
+                <div class="fieldDescription checkboxFieldDescription">Applies to every client that asks the server for a random order. Side effect: a library view sorted by "Random" does not list disliked songs.</div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="FilterQueueQueries" />
+                    <span>Leave disliked songs out of the web player's "play all" queue requests</span>
+                </label>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="FilterInstantMix" />
+                    <span>Leave disliked songs out of Instant Mix</span>
+                </label>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="ShowButtons" />
+                    <span>Show the thumbs-down button next to the heart</span>
+                </label>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="ShowMenuEntry" />
+                    <span>Add "Dislike" to the context menu of songs</span>
+                </label>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="EnableQueueGuard" />
+                    <span>Remove a disliked song from the queue when it is next</span>
+                </label>
+                <div class="fieldDescription checkboxFieldDescription">Keeps queued lists (an album started from track 3, filtered views) from playing disliked songs.</div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="SkipCurrentOnDislike" />
+                    <span>Disliking the playing song skips to the next one</span>
+                </label>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="QueueQueryClients">Client names for the "play all" rule (one per line)</label>
+                    <textarea id="QueueQueryClients" class="emby-textarea" rows="4" style="width:100%"></textarea>
+                    <div class="fieldDescription">The web player's queue requests have no random order, so the server recognises them by their shape and by the client name. The Dashboard page Devices shows the names. Leave empty to apply the rule to every client.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MaxExcludedItems">Maximum number of disliked songs excluded per query</label>
+                    <input is="emby-input" type="number" id="MaxExcludedItems" min="1" required />
+                </div>
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '968212e9-28f7-4d40-bbfa-6333d8e1cfac';
+            var checkboxes = ['InjectClientScript', 'FilterRandomQueries', 'FilterQueueQueries', 'FilterInstantMix', 'ShowButtons', 'ShowMenuEntry', 'EnableQueueGuard', 'SkipCurrentOnDislike'];
+            var page = document.querySelector('#DislikeConfigPage');
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    checkboxes.forEach(function (id) { page.querySelector('#' + id).checked = !!config[id]; });
+                    page.querySelector('#MaxExcludedItems').value = config.MaxExcludedItems;
+                    page.querySelector('#QueueQueryClients').value = (config.QueueQueryClients || []).join('\n');
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            page.querySelector('#DislikeConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    checkboxes.forEach(function (id) { config[id] = page.querySelector('#' + id).checked; });
+                    config.MaxExcludedItems = parseInt(page.querySelector('#MaxExcludedItems').value, 10);
+                    config.QueueQueryClients = page.querySelector('#QueueQueryClients').value.split('\n')
+                        .map(function (line) { return line.trim(); })
+                        .filter(function (line) { return line.length > 0; });
+                    ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                });
+                return false;
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

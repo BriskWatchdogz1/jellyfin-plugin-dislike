@@ -1,0 +1,6 @@
+# Added by deploy.sh when PLAYLIST_TOOLKIT_BUILD is set: a second plugin next to this one.
+name: dislike-test
+services:
+  jellyfin-test:
+    volumes:
+      - ./.state/playlisttoolkit:/config/data/plugins/PlaylistToolkit
