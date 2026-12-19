@@ -39,7 +39,9 @@ A plugin build targets one Jellyfin version (`JellyfinVersion` in `Directory.Bui
 5. Check the web part in the browser on the test server (`http://localhost:18097`, demo data with
    `python3 testserver/seed_demo.py`) with the tab muted (the test tracks are beeps): thumbs-down buttons
    next to the heart, menu entry on a song row, shuffle and play all without disliked songs, a disliked
-   next track leaves the queue, disliking the playing track skips it.
+   next track leaves the queue, disliking the playing track skips it. The skip after a dislike from another tab or
+   device has its own check, `python3 testserver/browser/skip_check.py` (headless LibreWolf or Firefox, no sound;
+   see `testserver/browser/README.md`).
 6. If everything works: set `JellyfinVersion` in `Directory.Build.props` to the new version.
 
 ## Where to look when something changed
@@ -49,3 +51,17 @@ Web client (`jellyfin-web`, tag of the version): `src/components/playback/playba
 `src/components/actionSheet/`, `src/components/itemContextMenu.js`. Server (`jellyfin`):
 `Jellyfin.Api/Controllers/ItemsController.cs`, `InstantMixController.cs`, `UserLibraryController.cs`, the
 `UserData` entity.
+
+## Added in 1.1.0.0 (albums and artists)
+
+Server internals that the album and artist dislikes rely on (end-to-end checks 16 to 22 fail when one changes):
+the stored type names of albums and artists; the table `AncestorIds` (a song's ancestors include its album); the
+tables `ItemValuesMap` and `ItemValues` (artist and album artist values and their clean values equal the artist
+item's `CleanName`); the `Artists` column of `BaseItems` joined with `|` in tag order; the rating endpoints accepting
+album and artist ids; the argument names `parentId`, `albumIds`, `artistIds`, `albumArtistIds`,
+`contributingArtistIds`; the events `IUserDataManager.UserDataSaved` and `ILibraryManager.ItemAdded` / `ItemUpdated`
+/ `ItemRemoved`. Web client: the item details page (`.itemDetailPage .mainDetailButtons` and its heart),
+`ApiClient.getItem`, `.card[data-type]`, the fields `AlbumId`, `ArtistItems`, `AlbumArtists` of queue entries, and
+the shape of `play`, `queue` and `queueNext` calls on a container. The full list is in
+[architecture.md](architecture.md), section "What depends on Jellyfin internals". Browser checks A1 to A17 of the
+architecture document are the ones to repeat after an update.

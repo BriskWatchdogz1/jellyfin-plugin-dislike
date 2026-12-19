@@ -79,7 +79,9 @@ def main():
     no_remote = [{"Type": t, "MetadataFetchers": [], "ImageFetchers": []} for t in ("MusicAlbum", "MusicArtist", "Audio")]
     for name, path in LIBRARIES.items():
         if not any(f["Name"] == name for f in admin.get("/Library/VirtualFolders").json()):
-            options = {"LibraryOptions": {"PathInfos": [{"Path": path}], "EnableRealtimeMonitor": False, "TypeOptions": no_remote}}
+            options = {"LibraryOptions": {"PathInfos": [{"Path": path}], "EnableRealtimeMonitor": False, "TypeOptions": no_remote,
+                                          # the collab set holds several artists in one tag ("A;B")
+                                          "UseCustomTagDelimiters": True, "CustomTagDelimiters": ["/", "|", ";", "\\"]}}
             resp = admin.post("/Library/VirtualFolders", options, params={"name": name, "collectionType": "music", "refreshLibrary": "true"})
             assert resp.status == 204, resp.text()
             print(f"library {name} created, scanning")

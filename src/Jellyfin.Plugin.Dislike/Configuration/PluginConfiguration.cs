@@ -34,9 +34,45 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool FilterInstantMix { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets the upper bound of ids added to one query.
+    /// Gets or sets how many percent more songs than requested a filtered query fetches (clamped to 0..1000 in code).
     /// </summary>
-    public int MaxExcludedItems { get; set; } = 5000;
+    public int FetchMarginPercent { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets how many songs are added to the number a filtered query fetches (clamped to 0..10000 in code).
+    /// </summary>
+    public int FetchMarginMinimum { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the maximum number of fetch rounds of one filtered query (clamped to 1..10 in code).
+    /// </summary>
+    public int MaxFetchRounds { get; set; } = 4;
+
+    /// <summary>
+    /// Gets or sets the largest share of excluded songs the first fetch plans for (clamped to 0..0.99 in code).
+    /// </summary>
+    public double MaxExpectedExcludedShare { get; set; } = 0.9;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether dislikes of albums and artists take effect.
+    /// </summary>
+    public bool DislikeAlbumsAndArtists { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets which songs a disliked artist covers: AlbumArtist, AlbumOrMainArtist or AnyArtist.
+    /// </summary>
+    public string ArtistDislikeScope { get; set; } = "AlbumOrMainArtist";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether playing a disliked album or artist on purpose (play, shuffle, queue on
+    /// its own page, card or menu) plays it; songs disliked one by one stay out.
+    /// </summary>
+    public bool ExplicitPlayIgnoresAlbumArtistDislike { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the maximum age in seconds of the per-user snapshot of dislikes; 0 reads on every use.
+    /// </summary>
+    public int SnapshotCacheSeconds { get; set; } = 300;
 
     /// <summary>
     /// Gets or sets a value indicating whether the thumbs-down button is shown next to the heart.

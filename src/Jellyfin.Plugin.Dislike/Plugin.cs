@@ -10,7 +10,7 @@ using MediaBrowser.Model.Serialization;
 namespace Jellyfin.Plugin.Dislike;
 
 /// <summary>
-/// Dislike: per-user dislike for songs. Disliked songs are left out of shuffle, play all and Instant Mix.
+/// Dislike: per-user dislike for songs, albums and artists. Disliked music is left out of shuffle, play all and Instant Mix.
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
@@ -43,7 +43,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <inheritdoc />
     public override string Description =>
-        "Per-user dislike for songs: a thumbs-down button in the web client, and disliked songs are left out of shuffle, play all and Instant Mix.";
+        "Per-user dislike for songs, albums and artists: a thumbs-down button in the web client; disliked music is left out of shuffle, play all and Instant Mix.";
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()

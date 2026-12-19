@@ -44,10 +44,10 @@ cat > "$OUT/meta.json" <<JSON
 {
   "category": "General",
   "changelog": "",
-  "description": "Per-user dislike for songs: a thumbs-down button in the web client, and disliked songs are left out of shuffle, play all and Instant Mix.",
+  "description": "Per-user dislike for songs, albums and artists: a thumbs-down button in the web client; disliked music is left out of shuffle, play all and Instant Mix.",
   "guid": "968212e9-28f7-4d40-bbfa-6333d8e1cfac",
   "name": "Dislike",
-  "overview": "Dislike songs per user; they stay out of shuffle, play all and Instant Mix",
+  "overview": "Dislike songs, albums and artists per user; they stay out of shuffle, play all and Instant Mix",
   "owner": "BriskWatchdogz1",
   "targetAbi": "${JELLYFIN_VERSION}.0",
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",

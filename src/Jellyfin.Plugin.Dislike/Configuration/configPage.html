@@ -17,42 +17,84 @@
                 <div class="fieldDescription checkboxFieldDescription">Without the script only the server filters work. Reload the browser tab after changing this.</div>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="FilterRandomQueries" />
-                    <span>Leave disliked songs out of shuffle (queries sorted by Random)</span>
+                    <span>Leave disliked songs, and the songs of disliked albums and artists, out of shuffle (queries sorted by Random)</span>
                 </label>
-                <div class="fieldDescription checkboxFieldDescription">Applies to every client that asks the server for a random order. Side effect: a library view sorted by "Random" does not list disliked songs.</div>
+                <div class="fieldDescription checkboxFieldDescription">Applies to every client that asks the server for a random order. Side effect: a library view sorted by "Random" does not list those songs.</div>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="FilterQueueQueries" />
-                    <span>Leave disliked songs out of the web player's "play all" queue requests</span>
+                    <span>Leave disliked songs, and the songs of disliked albums and artists, out of the web player's "play all" queue requests</span>
                 </label>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="FilterInstantMix" />
-                    <span>Leave disliked songs out of Instant Mix</span>
+                    <span>Leave disliked songs, and the songs of disliked albums and artists, out of Instant Mix</span>
                 </label>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="ShowButtons" />
-                    <span>Show the thumbs-down button next to the heart</span>
+                    <span>Show the thumbs-down button next to the heart (songs, and the header of album and artist pages)</span>
                 </label>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="ShowMenuEntry" />
-                    <span>Add "Dislike" to the context menu of songs</span>
+                    <span>Add "Dislike" to the context menu of songs, albums and artists</span>
                 </label>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="EnableQueueGuard" />
-                    <span>Remove a disliked song from the queue when it is next</span>
+                    <span>Remove a disliked song, or a song of a disliked album or artist, from the queue when it is next</span>
                 </label>
                 <div class="fieldDescription checkboxFieldDescription">Keeps queued lists (an album started from track 3, filtered views) from playing disliked songs.</div>
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="SkipCurrentOnDislike" />
                     <span>Disliking the playing song skips to the next one</span>
                 </label>
+                <div class="fieldDescription checkboxFieldDescription">Also when the dislike comes from another browser tab or another device: the browser that plays skips the song as soon as it learns of the change: after about 2 seconds, at the latest after about 20 seconds when the server's live message does not arrive. A paused song is not skipped.</div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="DislikeAlbumsAndArtists" />
+                    <span>Dislikes of albums and artists take effect</span>
+                </label>
+                <div class="fieldDescription checkboxFieldDescription">Off: album and artist dislikes are ignored, and the web client shows no button or menu entry for them. Songs are not affected.</div>
+                <div class="selectContainer">
+                    <label class="selectLabel" for="ArtistDislikeScope">Songs a disliked artist covers</label>
+                    <select is="emby-select" id="ArtistDislikeScope" class="emby-select-withcolor emby-select">
+                        <option value="AlbumArtist">Songs of the artist's own albums (album artist)</option>
+                        <option value="AlbumOrMainArtist">Album artist, or first-named artist of the song</option>
+                        <option value="AnyArtist">Every song the artist appears on, guests included</option>
+                    </select>
+                    <div class="fieldDescription">A favourite song still plays. Disliking a guest does not remove another artist's song with the default.</div>
+                </div>
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" id="ExplicitPlayIgnoresAlbumArtistDislike" />
+                    <span>A disliked album or artist plays when it is played on purpose</span>
+                </label>
+                <div class="fieldDescription checkboxFieldDescription">Play, Shuffle or "Add to queue" on its own page, card or menu, or a click on one of its tracks: it plays, without songs disliked one by one. Off: only favourite songs play. Shuffle over everything and Instant Mix always leave it out.</div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SnapshotCacheSeconds">Seconds the server remembers a user's dislikes (0 = read on every request)</label>
+                    <input is="emby-input" type="number" id="SnapshotCacheSeconds" min="0" required />
+                    <div class="fieldDescription">Changes to ratings, favourites and the library are noticed at once; this is only the longest time an old list is kept.</div>
+                </div>
                 <div class="inputContainer">
                     <label class="inputLabel inputLabelUnfocused" for="QueueQueryClients">Client names for the "play all" rule (one per line)</label>
                     <textarea id="QueueQueryClients" class="emby-textarea" rows="4" style="width:100%"></textarea>
                     <div class="fieldDescription">The web player's queue requests have no random order, so the server recognises them by their shape and by the client name. The Dashboard page Devices shows the names. Leave empty to apply the rule to every client.</div>
                 </div>
+                <h3 class="sectionTitle">Filtering</h3>
+                <div class="fieldDescription">Disliked songs are removed from a shuffle or "play all" request after the server has answered it, so the number of dislikes does not slow it down. To still fill the list, the plugin asks the server for a little more than needed.</div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="MaxExcludedItems">Maximum number of disliked songs excluded per query</label>
-                    <input is="emby-input" type="number" id="MaxExcludedItems" min="1" required />
+                    <label class="inputLabel inputLabelUnfocused" for="FetchMarginPercent">Extra songs to fetch, in percent of the requested number</label>
+                    <input is="emby-input" type="number" id="FetchMarginPercent" min="0" max="1000" required />
+                    <div class="fieldDescription">Safety margin on top of the number planned from the share of disliked songs in the library.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="FetchMarginMinimum">Extra songs to fetch, at least</label>
+                    <input is="emby-input" type="number" id="FetchMarginMinimum" min="0" max="10000" required />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MaxFetchRounds">Maximum number of fetches per request</label>
+                    <input is="emby-input" type="number" id="MaxFetchRounds" min="1" max="10" required />
+                    <div class="fieldDescription">When the first fetch leaves too few songs, the plugin fetches again, up to this many times in all. The list can then be shorter than requested when nearly everything in it is disliked.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MaxExpectedExcludedShare">Largest share of disliked songs the first fetch plans for (0 to 0.99)</label>
+                    <input is="emby-input" type="number" id="MaxExpectedExcludedShare" min="0" max="0.99" step="0.01" required />
+                    <div class="fieldDescription">Keeps the first fetch finite when almost the whole library is disliked.</div>
                 </div>
                 <div>
                     <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
@@ -63,14 +105,19 @@
     <script type="text/javascript">
         (function () {
             var pluginId = '968212e9-28f7-4d40-bbfa-6333d8e1cfac';
-            var checkboxes = ['InjectClientScript', 'FilterRandomQueries', 'FilterQueueQueries', 'FilterInstantMix', 'ShowButtons', 'ShowMenuEntry', 'EnableQueueGuard', 'SkipCurrentOnDislike'];
+            var checkboxes = ['InjectClientScript', 'FilterRandomQueries', 'FilterQueueQueries', 'FilterInstantMix', 'ShowButtons', 'ShowMenuEntry', 'EnableQueueGuard', 'SkipCurrentOnDislike', 'DislikeAlbumsAndArtists', 'ExplicitPlayIgnoresAlbumArtistDislike'];
             var page = document.querySelector('#DislikeConfigPage');
 
             page.addEventListener('pageshow', function () {
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                     checkboxes.forEach(function (id) { page.querySelector('#' + id).checked = !!config[id]; });
-                    page.querySelector('#MaxExcludedItems').value = config.MaxExcludedItems;
+                    page.querySelector('#FetchMarginPercent').value = config.FetchMarginPercent;
+                    page.querySelector('#FetchMarginMinimum').value = config.FetchMarginMinimum;
+                    page.querySelector('#MaxFetchRounds').value = config.MaxFetchRounds;
+                    page.querySelector('#MaxExpectedExcludedShare').value = config.MaxExpectedExcludedShare;
+                    page.querySelector('#SnapshotCacheSeconds').value = config.SnapshotCacheSeconds;
+                    page.querySelector('#ArtistDislikeScope').value = config.ArtistDislikeScope || 'AlbumOrMainArtist';
                     page.querySelector('#QueueQueryClients').value = (config.QueueQueryClients || []).join('\n');
                     Dashboard.hideLoadingMsg();
                 });
@@ -81,7 +128,12 @@
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                     checkboxes.forEach(function (id) { config[id] = page.querySelector('#' + id).checked; });
-                    config.MaxExcludedItems = parseInt(page.querySelector('#MaxExcludedItems').value, 10);
+                    config.FetchMarginPercent = parseInt(page.querySelector('#FetchMarginPercent').value, 10);
+                    config.FetchMarginMinimum = parseInt(page.querySelector('#FetchMarginMinimum').value, 10);
+                    config.MaxFetchRounds = parseInt(page.querySelector('#MaxFetchRounds').value, 10);
+                    config.MaxExpectedExcludedShare = parseFloat(page.querySelector('#MaxExpectedExcludedShare').value);
+                    config.SnapshotCacheSeconds = parseInt(page.querySelector('#SnapshotCacheSeconds').value, 10);
+                    config.ArtistDislikeScope = page.querySelector('#ArtistDislikeScope').value;
                     config.QueueQueryClients = page.querySelector('#QueueQueryClients').value.split('\n')
                         .map(function (line) { return line.trim(); })
                         .filter(function (line) { return line.length > 0; });

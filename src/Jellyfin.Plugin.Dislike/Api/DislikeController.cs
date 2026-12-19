@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Net.Mime;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.Dislike.Configuration;
@@ -67,16 +68,20 @@ public class DislikeController : ControllerBase
             ShowButtons = config.ShowButtons,
             ShowMenuEntry = config.ShowMenuEntry,
             EnableQueueGuard = config.EnableQueueGuard,
-            SkipCurrentOnDislike = config.SkipCurrentOnDislike
+            SkipCurrentOnDislike = config.SkipCurrentOnDislike,
+            DislikeAlbumsAndArtists = config.DislikeAlbumsAndArtists,
+            ArtistDislikeScope = ArtistDislikeScopes.Parse(config.ArtistDislikeScope).ToString(),
+            ExplicitPlayIgnoresAlbumArtistDislike = config.ExplicitPlayIgnoresAlbumArtistDislike
         };
     }
 
     /// <summary>
-    /// Gets the ids of the songs the caller disliked.
+    /// Gets what the caller disliked: songs, albums, artists, the favourites that stay protected.
     /// </summary>
-    /// <returns>Song ids.</returns>
+    /// <param name="includeExcluded">Also return every song id a random query leaves out (other clients, test scripts).</param>
+    /// <returns>The lists.</returns>
     [HttpGet("Items")]
-    public async Task<ActionResult<DislikedItemsDto>> GetItems()
+    public async Task<ActionResult<DislikedItemsDto>> GetItems([FromQuery] bool includeExcluded = false)
     {
         var userId = await GetCallerId().ConfigureAwait(false);
         if (userId is null)
@@ -84,8 +89,20 @@ public class DislikeController : ControllerBase
             return Forbid();
         }
 
-        var ids = await _store.GetDislikedItemIdsAsync(userId.Value, System.Math.Max(1, Config.MaxExcludedItems), HttpContext.RequestAborted).ConfigureAwait(false);
-        return new DislikedItemsDto { ItemIds = ids };
+        var snapshot = await _store.GetSnapshotAsync(userId.Value, HttpContext.RequestAborted).ConfigureAwait(false);
+        var excluded = includeExcluded
+            ? Filtering.ExclusionCalculator.Excluded(snapshot, Filtering.ExplicitContainers.None)
+            : null;
+        return new DislikedItemsDto
+        {
+            ItemIds = snapshot.SongIds.ToList(),
+            AlbumIds = snapshot.AlbumSongs.Keys.OrderBy(id => id).ToList(),
+            ArtistIds = snapshot.ArtistSongs.Keys.OrderBy(id => id).ToList(),
+            ArtistTwins = snapshot.ArtistTwins.Select(t => new ArtistTwinDto { Id = t.Key, RatedId = t.Value }).OrderBy(t => t.Id).ToList(),
+            ProtectedIds = snapshot.ProtectedIds.OrderBy(id => id).ToList(),
+            ExcludedIds = excluded?.Ids,
+            Truncated = false
+        };
     }
 
     private async Task<System.Guid?> GetCallerId()
